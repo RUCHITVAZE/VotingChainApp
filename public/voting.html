@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VoteChain – Vote</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #e8e0d0;
+      font-family: 'Georgia', serif;
+      padding: 2rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    h1 { color: #c8a96e; margin-bottom: 0.3rem; font-size: 2rem; }
+    .sub { color: #555; font-size: 0.85rem; margin-bottom: 2rem; letter-spacing: 0.1em; }
+    #status {
+      padding: 0.8rem 1rem;
+      background: #111;
+      border-left: 3px solid #c8a96e;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    #phase-badge {
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border: 1px solid #333;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      color: #666;
+    }
+    .contestant-card {
+      border: 1px solid #1e1e1e;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1rem;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+    .contestant-card:hover { border-color: #c8a96e44; }
+    .c-name { font-size: 1.1rem; }
+    .c-votes { color: #555; font-size: 0.85rem; }
+    .vote-btn {
+      padding: 0.5rem 1.2rem;
+      background: transparent;
+      border: 1px solid #c8a96e;
+      color: #c8a96e;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .vote-btn:hover { background: #c8a96e; color: #0a0a0f; }
+    .vote-btn:disabled { border-color: #333; color: #333; cursor: not-allowed; }
+    #empty { color: #444; font-style: italic; padding: 2rem 0; }
+    a { color: #555; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>🗳️ Voting Booth</h1>
+  <p class="sub">VOTECHAIN / DECENTRALIZED ELECTION</p>
+
+  <div id="status">Connecting to MetaMask...</div>
+  <div id="phase-badge">Phase: Loading...</div>
+
+  <div id="contestants-list"><div id="empty">Loading contestants...</div></div>
+  <br>
+  <a href="/">← Back to Home</a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.8.2/web3.min.js"></script>
+  <script src="/app-vote.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VoteChain</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      color: #e8e0d0;
+    }
+    .logo {
+      font-size: 3.5rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      background: linear-gradient(135deg, #c8a96e, #e8d5a3, #c8a96e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+    .tagline {
+      font-size: 1.1rem;
+      color: #888;
+      margin-bottom: 3rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .btn {
+      padding: 1rem 3rem;
+      font-size: 1rem;
+      background: transparent;
+      border: 1px solid #c8a96e;
+      color: #c8a96e;
+      cursor: pointer;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+      margin: 0.5rem;
+      display: inline-block;
+    }
+    .btn:hover { background: #c8a96e; color: #0a0a0f; }
+    .btn-ghost { border-color: #444; color: #666; font-size: 0.8rem; }
+    .btn-ghost:hover { background: #444; color: #e8e0d0; }
+    .chain-icon { font-size: 2rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="chain-icon">⛓️</div>
+  <div class="logo">VoteChain</div>
+  <div class="tagline">Decentralized • Transparent • Trustless</div>
+  <a href="/voting.html" class="btn">Enter Voting Booth</a>
+  <br>
+  <a href="/add-data.html" class="btn btn-ghost">Admin Panel</a>
+</body>
+</html>

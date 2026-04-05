@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VoteChain Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #e8e0d0;
+      font-family: 'Georgia', serif;
+      padding: 2rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    h1 { color: #c8a96e; margin-bottom: 0.3rem; }
+    .sub { color: #666; font-size: 0.85rem; margin-bottom: 2rem; }
+    .card {
+      border: 1px solid #222;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      background: #111;
+    }
+    h3 { color: #c8a96e; margin-bottom: 1rem; font-size: 1rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    input {
+      width: 100%; padding: 0.7rem; margin-bottom: 0.8rem;
+      background: #0a0a0f; border: 1px solid #333; color: #e8e0d0;
+      font-family: monospace;
+    }
+    button {
+      padding: 0.7rem 1.5rem; background: transparent;
+      border: 1px solid #c8a96e; color: #c8a96e;
+      cursor: pointer; letter-spacing: 0.1em; font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    button:hover { background: #c8a96e; color: #0a0a0f; }
+    .phase-btns button { margin-right: 0.5rem; margin-bottom: 0.5rem; }
+    #log {
+      background: #000; border: 1px solid #222; padding: 1rem;
+      font-family: monospace; font-size: 0.8rem; color: #4caf50;
+      min-height: 80px; white-space: pre-wrap;
+    }
+    a { color: #666; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Admin Panel</h1>
+  <p class="sub">Connect MetaMask with the Ganache account[0] (deployer = admin)</p>
+
+  <div class="card">
+    <h3>1. Add Contestant</h3>
+    <input id="cName" placeholder="Contestant name (e.g. Alice)" />
+    <button onclick="addContestant()">Add Contestant</button>
+  </div>
+
+  <div class="card">
+    <h3>2. Register Voter</h3>
+    <input id="vAddr" placeholder="Voter address (0x...)" />
+    <button onclick="registerVoter()">Register Voter</button>
+    <br><br>
+    <button onclick="registerSelf()">Register My Address</button>
+  </div>
+
+  <div class="card">
+    <h3>3. Change Phase</h3>
+    <div class="phase-btns">
+      <button onclick="changePhase(1)">→ Voting Phase</button>
+      <button onclick="changePhase(2)">→ Done Phase</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Log</h3>
+    <div id="log">Waiting for MetaMask...</div>
+  </div>
+
+  <a href="/">← Back to Home</a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.8.2/web3.min.js"></script>
+  <script>
+    let web3, contract, accounts;
+    const log = (msg) => { document.getElementById('log').textContent += '\n' + msg; };
+
+    async function init() {
+      if (!window.ethereum) { log('MetaMask not found!'); return; }
+      web3 = new Web3(window.ethereum);
+      accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+      log('Connected: ' + accounts[0]);
+
+      const res = await fetch('/contract');
+      const { abi, address } = await res.json();
+      contract = new web3.eth.Contract(abi, address);
+      log('Contract loaded: ' + address);
+
+      const phase = await contract.methods.currentPhase().call();
+      log('Current phase: ' + ['Reg','Voting','Done'][phase]);
+    }
+
+    async function addContestant() {
+      const name = document.getElementById('cName').value.trim();
+      if (!name) { log('Enter a name first'); return; }
+      log('Adding contestant: ' + name + '...');
+      await contract.methods.addContestant(name).send({ from: accounts[0] });
+      log('✓ Added: ' + name);
+    }
+
+    async function registerVoter() {
+      const addr = document.getElementById('vAddr').value.trim();
+      if (!addr) { log('Enter address first'); return; }
+      log('Registering: ' + addr + '...');
+      await contract.methods.voterRegisteration(addr).send({ from: accounts[0] });
+      log('✓ Registered: ' + addr);
+    }
+
+    async function registerSelf() {
+      log('Registering your address: ' + accounts[0] + '...');
+      await contract.methods.voterRegisteration(accounts[0]).send({ from: accounts[0] });
+      log('✓ Registered: ' + accounts[0]);
+    }
+
+    async function changePhase(p) {
+      const phaseNames = ['Reg','Voting','Done'];
+      log('Changing to phase: ' + phaseNames[p] + '...');
+      await contract.methods.changePhase(p).send({ from: accounts[0] });
+      log('✓ Phase changed to: ' + phaseNames[p]);
+    }
+
+    init();
+  </script>
+</body>
+</html>
