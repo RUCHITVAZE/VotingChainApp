@@ -26,6 +26,7 @@ async function init() {
     await renderContestants();
   } catch (err) {
     statusEl.textContent = '❌ Error: ' + err.message;
+    console.error(err);
   }
 }
 
@@ -45,7 +46,11 @@ async function renderContestants() {
 
   list.innerHTML = '';
   for (let i = 1; i <= count; i++) {
-    const [id, name, votes] = await contract.methods.getContestant(i).call();
+    const result = await contract.methods.getContestant(i).call();
+    const id = result[0];
+    const name = result[1];
+    const votes = result[2];
+
     const card = document.createElement('div');
     card.className = 'contestant-card';
 
@@ -77,6 +82,7 @@ async function castVote(id) {
   try {
     await contract.methods.vote(id).send({ from: accounts[0] });
     statusEl.textContent = '✅ Vote cast successfully!';
+    currentPhase = parseInt(await contract.methods.currentPhase().call());
     await renderContestants();
   } catch (err) {
     statusEl.textContent = '❌ Vote failed: ' + err.message;

@@ -13,6 +13,47 @@
       max-width: 640px;
       margin: 0 auto;
     }
+
+    /* PASSCODE SCREEN */
+    #passcode-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: -2rem;
+    }
+    #passcode-screen h2 { color: #c8a96e; margin-bottom: 0.5rem; font-size: 1.8rem; }
+    #passcode-screen p { color: #555; margin-bottom: 2rem; font-size: 0.85rem; letter-spacing: 0.1em; }
+    #passcode-input {
+      padding: 0.8rem 1.2rem;
+      background: #111;
+      border: 1px solid #333;
+      color: #e8e0d0;
+      font-size: 1.2rem;
+      letter-spacing: 0.3em;
+      text-align: center;
+      width: 240px;
+      margin-bottom: 1rem;
+    }
+    #passcode-input:focus { outline: none; border-color: #c8a96e; }
+    #passcode-btn {
+      padding: 0.7rem 2rem;
+      background: transparent;
+      border: 1px solid #c8a96e;
+      color: #c8a96e;
+      cursor: pointer;
+      letter-spacing: 0.15em;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: block;
+      width: 240px;
+    }
+    #passcode-btn:hover { background: #c8a96e; color: #0a0a0f; }
+    #passcode-error { color: #e57373; font-size: 0.85rem; margin-top: 0.8rem; min-height: 1.2rem; }
+
+    /* ADMIN PANEL */
+    #admin-panel { display: none; }
     h1 { color: #c8a96e; margin-bottom: 0.3rem; }
     .sub { color: #666; font-size: 0.85rem; margin-bottom: 2rem; }
     .card {
@@ -22,11 +63,12 @@
       background: #111;
     }
     h3 { color: #c8a96e; margin-bottom: 1rem; font-size: 1rem; letter-spacing: 0.1em; text-transform: uppercase; }
-    input {
+    input[type="text"], input[type="url"] {
       width: 100%; padding: 0.7rem; margin-bottom: 0.8rem;
       background: #0a0a0f; border: 1px solid #333; color: #e8e0d0;
-      font-family: monospace;
+      font-family: monospace; font-size: 0.9rem;
     }
+    input:focus { outline: none; border-color: #c8a96e; }
     button {
       padding: 0.7rem 1.5rem; background: transparent;
       border: 1px solid #c8a96e; color: #c8a96e;
@@ -38,78 +80,156 @@
     #log {
       background: #000; border: 1px solid #222; padding: 1rem;
       font-family: monospace; font-size: 0.8rem; color: #4caf50;
-      min-height: 80px; white-space: pre-wrap;
+      min-height: 80px; white-space: pre-wrap; max-height: 200px; overflow-y: auto;
     }
+    .photo-preview {
+      width: 60px; height: 60px; border-radius: 50%;
+      object-fit: cover; border: 2px solid #c8a96e;
+      margin-bottom: 0.5rem; display: none;
+    }
+    .row { display: flex; gap: 0.5rem; }
+    .row input { flex: 1; }
     a { color: #666; font-size: 0.8rem; }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.8rem;
+      background: #1a1a0a; border: 1px solid #c8a96e44;
+      color: #c8a96e; font-size: 0.75rem; margin-left: 0.5rem;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
-  <h1>⚙️ Admin Panel</h1>
-  <p class="sub">Connect MetaMask with the Ganache account[0] (deployer = admin)</p>
 
-  <div class="card">
-    <h3>1. Add Contestant</h3>
-    <input id="cName" placeholder="Contestant name (e.g. Alice)" />
-    <button onclick="addContestant()">Add Contestant</button>
+  <!-- PASSCODE SCREEN -->
+  <div id="passcode-screen">
+    <h2>⚙️ Admin Access</h2>
+    <p>VOTECHAIN / RESTRICTED PANEL</p>
+    <input type="password" id="passcode-input" placeholder="Enter passcode" maxlength="20" />
+    <button id="passcode-btn" onclick="checkPasscode()">Enter</button>
+    <div id="passcode-error"></div>
   </div>
 
-  <div class="card">
-    <h3>2. Register Voter</h3>
-    <input id="vAddr" placeholder="Voter address (0x...)" />
-    <button onclick="registerVoter()">Register Voter</button>
-    <br><br>
-    <button onclick="registerSelf()">Register My Address</button>
-  </div>
+  <!-- ADMIN PANEL (hidden until passcode correct) -->
+  <div id="admin-panel">
+    <h1>⚙️ Admin Panel <span class="badge">AUTHORIZED</span></h1>
+    <p class="sub">Connected as deployer (admin). Manage election below.</p>
 
-  <div class="card">
-    <h3>3. Change Phase</h3>
-    <div class="phase-btns">
-      <button onclick="changePhase(1)">→ Voting Phase</button>
-      <button onclick="changePhase(2)">→ Done Phase</button>
+    <div class="card">
+      <h3>1. Add Contestant</h3>
+      <input type="text" id="cName" placeholder="Contestant name (e.g. Alice)" />
+      <input type="url" id="cPhoto" placeholder="Photo URL (optional) — e.g. https://i.pravatar.cc/150?img=1" />
+      <img id="photo-preview" class="photo-preview" />
+      <br>
+      <button onclick="addContestant()">Add Contestant</button>
     </div>
-  </div>
 
-  <div class="card">
-    <h3>Log</h3>
-    <div id="log">Waiting for MetaMask...</div>
-  </div>
+    <div class="card">
+      <h3>2. Register Voter</h3>
+      <div class="row">
+        <input type="text" id="vAddr" placeholder="Voter address (0x...)" />
+        <button onclick="registerVoter()">Register</button>
+      </div>
+      <br>
+      <button onclick="registerSelf()">Register My Address</button>
+    </div>
 
-  <a href="/">← Back to Home</a>
+    <div class="card">
+      <h3>3. Change Phase</h3>
+      <div class="phase-btns">
+        <button onclick="changePhase(1)">→ Voting Phase</button>
+        <button onclick="changePhase(2)">→ Done Phase</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Log</h3>
+      <div id="log">Waiting for MetaMask...</div>
+    </div>
+
+    <a href="/">← Back to Home</a>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.8.2/web3.min.js"></script>
   <script>
-    let web3, contract, accounts;
-    const log = (msg) => { document.getElementById('log').textContent += '\n' + msg; };
+    // ─── PASSCODE ───────────────────────────────────────────
+    const ADMIN_PASSCODE = 'vote2024'; // Change this to whatever you want
 
-    async function init() {
+    document.getElementById('passcode-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPasscode();
+    });
+
+    function checkPasscode() {
+      const val = document.getElementById('passcode-input').value;
+      const err = document.getElementById('passcode-error');
+      if (val === ADMIN_PASSCODE) {
+        document.getElementById('passcode-screen').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'block';
+        initWeb3();
+      } else {
+        err.textContent = '❌ Incorrect passcode. Try again.';
+        document.getElementById('passcode-input').value = '';
+      }
+    }
+
+    // ─── PHOTO PREVIEW ──────────────────────────────────────
+    document.getElementById('cPhoto').addEventListener('input', function() {
+      const preview = document.getElementById('photo-preview');
+      if (this.value) {
+        preview.src = this.value;
+        preview.style.display = 'block';
+        preview.onerror = () => { preview.style.display = 'none'; };
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    // ─── WEB3 ───────────────────────────────────────────────
+    let web3, contract, accounts;
+    const log = (msg) => {
+      const el = document.getElementById('log');
+      el.textContent += '\n' + msg;
+      el.scrollTop = el.scrollHeight;
+    };
+
+    async function initWeb3() {
       if (!window.ethereum) { log('MetaMask not found!'); return; }
       web3 = new Web3(window.ethereum);
       accounts = await ethereum.request({ method: 'eth_requestAccounts' });
-      log('Connected: ' + accounts[0]);
+      log('✓ Connected: ' + accounts[0]);
 
       const res = await fetch('/contract');
       const { abi, address } = await res.json();
       contract = new web3.eth.Contract(abi, address);
-      log('Contract loaded: ' + address);
+      log('✓ Contract loaded: ' + address);
 
       const phase = await contract.methods.currentPhase().call();
-      log('Current phase: ' + ['Reg','Voting','Done'][phase]);
+      log('✓ Current phase: ' + ['Registration','Voting','Done'][phase]);
     }
 
     async function addContestant() {
       const name = document.getElementById('cName').value.trim();
-      if (!name) { log('Enter a name first'); return; }
+      const photo = document.getElementById('cPhoto').value.trim();
+      if (!name) { log('⚠ Enter a name first'); return; }
+
       log('Adding contestant: ' + name + '...');
       await contract.methods.addContestant(name).send({ from: accounts[0] });
-      log('✓ Added: ' + name);
+
+      // Save photo to localStorage keyed by name
+      if (photo) localStorage.setItem('photo_' + name, photo);
+
+      log('✓ Added: ' + name + (photo ? ' (with photo)' : ''));
+      document.getElementById('cName').value = '';
+      document.getElementById('cPhoto').value = '';
+      document.getElementById('photo-preview').style.display = 'none';
     }
 
     async function registerVoter() {
       const addr = document.getElementById('vAddr').value.trim();
-      if (!addr) { log('Enter address first'); return; }
+      if (!addr) { log('⚠ Enter address first'); return; }
       log('Registering: ' + addr + '...');
       await contract.methods.voterRegisteration(addr).send({ from: accounts[0] });
       log('✓ Registered: ' + addr);
+      document.getElementById('vAddr').value = '';
     }
 
     async function registerSelf() {
@@ -119,13 +239,11 @@
     }
 
     async function changePhase(p) {
-      const phaseNames = ['Reg','Voting','Done'];
+      const phaseNames = ['Registration','Voting','Done'];
       log('Changing to phase: ' + phaseNames[p] + '...');
       await contract.methods.changePhase(p).send({ from: accounts[0] });
       log('✓ Phase changed to: ' + phaseNames[p]);
     }
-
-    init();
   </script>
 </body>
 </html>
